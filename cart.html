@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart | CampScape</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo">
+            <a href="index.html">
+                <!-- <i class="fas fa-tree"></i> -->
+                <span>CampScape</span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="product.html">Products</a></li>
+            <li><a href="aboutus.html">About</a></li>
+            <li><a href="contactus.html">Contact</a></li>
+            <li><a href="term.html">Terms</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="cart.html">Cart</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="cart-header">
+    <h1><i class="fas fa-shopping-cart"></i> Your Cart</h1>
+    <p>Review your items before checkout</p>
+</div>
+
+<div class="cart-wrapper" id="cartContainer">
+    <div id="cartItemsList"></div>
+    <div id="cartTotal" class="cart-total"></div>
+    <div class="cart-actions">
+        <button class="btn-clear" id="clearCartBtn"><i class="fas fa-trash"></i> Clear Cart</button>
+        <button class="btn-checkout" id="checkoutBtn"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
+    </div>
+</div>
+
+<footer class="new-footer">
+    <div class="footer-container">
+        <div class="footer-col">
+            <h4><i class="fas fa-tree"></i> CampScape</h4>
+            <p>Nature first · Adventure always</p>
+        </div>
+        <div class="footer-col">
+            <h4>Quick Links</h4>
+            <p><a href="aboutus.html">Our Story</a></p>
+            <p><a href="term.html">Privacy Policy</a></p>
+        </div>
+        <div class="footer-col">
+            <h4>Connect</h4>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-tiktok"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="copyright">
+        <p>&copy; 2026 CampScape Adventures. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    function renderCart() {
+        let cart = JSON.parse(localStorage.getItem("campCart")) || [];
+        const container = document.getElementById("cartItemsList");
+        const totalContainer = document.getElementById("cartTotal");
+
+        if (!container) return;
+
+        if (cart.length === 0) {
+            container.innerHTML = `
+                <div class="empty-cart">
+                    <i class="fas fa-tent"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Looks like you haven't added any gear yet.</p>
+                    <a href="product.html"><i class="fas fa-store"></i> Browse Products</a>
+                </div>
+            `;
+            totalContainer.innerHTML = "";
+            return;
+        }
+
+        let html = "";
+        let total = 0;
+
+        cart.forEach((item, index) => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            html += `
+                <div class="cart-item" data-index="${index}">
+                    <div class="cart-item-info">
+                        <h3>${item.name}</h3>
+                        <p>$${item.price} each</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button class="qty-minus" data-index="${index}">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-plus" data-index="${index}">+</button>
+                    </div>
+                    <div class="item-total">
+                        $${itemTotal.toFixed(2)}
+                    </div>
+                    <button class="remove-item" data-index="${index}"><i class="fas fa-times"></i> Remove</button>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        totalContainer.innerHTML = `Total: $${total.toFixed(2)}`;
+
+        // Attach event listeners for quantity buttons and remove
+        document.querySelectorAll('.qty-minus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.index);
+                updateQuantity(idx, -1);
+            });
+        });
+
+        document.querySelectorAll('.qty-plus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.index);
+                updateQuantity(idx, 1);
+            });
+        });
+
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.dataset.index);
+                removeCartItem(idx);
+            });
+        });
+    }
+
+    function updateQuantity(index, change) {
+        let cart = JSON.parse(localStorage.getItem("campCart")) || [];
+        if (cart[index]) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            localStorage.setItem("campCart", JSON.stringify(cart));
+            renderCart();
+        }
+    }
+
+    function removeCartItem(index) {
+        let cart = JSON.parse(localStorage.getItem("campCart")) || [];
+        cart.splice(index, 1);
+        localStorage.setItem("campCart", JSON.stringify(cart));
+        renderCart();
+    }
+
+    document.getElementById("clearCartBtn")?.addEventListener("click", () => {
+        if (confirm("Are you sure you want to clear your entire cart?")) {
+            localStorage.removeItem("campCart");
+            renderCart();
+        }
+    });
+
+    document.getElementById("checkoutBtn")?.addEventListener("click", () => {
+        let cart = JSON.parse(localStorage.getItem("campCart")) || [];
+        if (cart.length === 0) {
+            alert("Your cart is empty! Add some items first.");
+        } else {
+            alert("🎉 Thank you for your purchase! Your order has been placed. Camping gear will be shipped soon.");
+            localStorage.removeItem("campCart");
+            renderCart();
+        }
+    });
+
+    renderCart();
+</script>
+</body>
+</html>
